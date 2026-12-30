@@ -391,7 +391,7 @@ def nearest_element(array, value):
     ----------
     array : array-like
         Given array.
-    valeu : flt
+    value : float
         Given value.
 
     Returns
@@ -443,32 +443,36 @@ def find_G_and_y(adtime,
     -------
     y : dict
         Dictionary that contains observation vectors:
-        ay_nmf2 : array-like
+
+        fof2 : array-like
+            Array of GIRO foF2 parameter in MHz.
+        NmF2 : array-like
             Array of GIRO NmF2 parameter in m-3.
-        ay_hmf2 : array-like
+        hmF2 : array-like
             Array of GIRO hmF2 parameter in km.
-        ay_B0 : array-like
+        B0 : array-like
             Array of GIRO B0 parameter in km.
-        ay_B1 : array-like
+        B1 : array-like
             Array of GIRO B1 parameter, unitless.
-        ay_lon : array-like
+        lon : array-like
             Array of observation longitude in degrees.
-        ay_lat : array-like
+        lat : array-like
             Array of observation latitudes in degrees.
-        ay_name : array-like
-            Array of ionosonde names.
-        ay_time : array-like
+        time : array-like
             Array of observation time.
+        name : array-like
+            Array of ionosonde names.
     units : dict
         Dictionary with strings of units for the keys in dict y
     G : array-like
         Geometry matrix (N_obs, N_time, N_lat, N_lon)
     ion_info : dict
-        Dictionary with ionosonde information
+        Dictionary with ionosonde information:
+
         lon : array-like
             Array of longitudes for the stations in degrees.
-        ay_lat : array-like
-            Array of latitudes latitudes for the stations in degrees.
+        lat : array-like
+            Array of latitudes for the stations in degrees.
         name : array-like
             Array of names of the stations.
     """
@@ -642,28 +646,32 @@ def find_residuals(model, G, obs_data, obs_info, units):
         N_lat, N_lon].
     obs_data : dict
         Dictionary that contains observation vectors:
-        ay_nmf2 : array-like
+
+        fof2 : array-like
+            Array of GIRO foF2 parameter in MHz.
+        NmF2 : array-like
             Array of GIRO NmF2 parameter in m-3.
-        ay_hmf2 : array-like
+        hmF2 : array-like
             Array of GIRO hmF2 parameter in km.
-        ay_B0 : array-like
+        B0 : array-like
             Array of GIRO B0 parameter in km.
-        ay_B1 : array-like
+        B1 : array-like
             Array of GIRO B1 parameter, unitless.
-        ay_lon : array-like
+        lon : array-like
             Array of observation longitude in degrees.
-        ay_lat : array-like
+        lat : array-like
             Array of observation latitudes in degrees.
-        ay_name : array-like
-            Array of ionosonde names.
-        ay_time : array-like
+        time : array-like
             Array of observation time.
+        name : array-like
+            Array of ionosonde names.
     obs_info : dict
-        Dictionary with ionosonde information
+        Dictionary with ionosonde information:
+
         lon : array-like
             Array of longitudes for the stations in degrees.
-        ay_lat : array-like
-            Array of latitudes latitudes for the stations in degrees.
+        lat : array-like
+            Array of latitudes for the stations in degrees.
         name : array-like
             Array of names of the stations.
     units : dict
@@ -1750,15 +1758,15 @@ def mask_dict(data_raw, mask):
     This function removes elements from each field in the data dictionary
     according to the mask provided: 1 for keep, 0 for discard.
 
-    Parameters:
-    -----------
+    Parameters
+    ----------
     data_raw : dict of arrays (np.ndarray or pd.Series)
         Dictionary of data fields to downsample.
     mask : 0s and 1s
         1 for keep, 0 for discard.
 
-    Returns:
-    --------
+    Returns
+    -------
     dict_resamp : dict
         Dictionary with cleaned out fields.
     """
@@ -1952,6 +1960,7 @@ def find_Jason_G_and_y(adtime,
     -------
     y : dict
         Dictionary containing the following keys and values:
+
         TEC : array-like
             Jason total electron content in TECU.
         lon : array-like
@@ -2127,6 +2136,7 @@ def find_Jason_residuals(model, G, obs_data, units):
         Geometry matrix [N_obs, N_time, N_lat, N_lon].
     obs_data : dict
         Dictionary containing the following keys and values:
+
         TEC : array-like
             Array of Jason total electron content in TECU.
         lon : array-like
@@ -2191,7 +2201,7 @@ def sza_data_space(dtime, alon, alat):
         Array of solar zenith angles in degrees.
 
     Raises
-    -------
+    ------
     ValueError
         If input arrays have different shapes
 

@@ -6,7 +6,7 @@ article that descripes this model implementation. Specifying which version of
 PyVALION used will improve the reproducibility of your presented results.
 
 PyVALION
------
+--------
 
 The most recent citation can be found at `Zenodo <https://zenodo.org/>`_.
 

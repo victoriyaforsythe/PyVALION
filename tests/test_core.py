@@ -3,10 +3,16 @@
 """Unit tests for PyVALION.library functions."""
 
 import datetime
+import inspect
+import io
 import numpy as np
 from numpy.testing import assert_allclose
 import pandas as pd
+import pytest
+import re
+import warnings
 
+import PyVALION.library as pyvalion_library
 from PyVALION.library import apply_median_filter
 from PyVALION.library import bilinear_weights
 from PyVALION.library import compute_jason_tec
@@ -16,8 +22,10 @@ from PyVALION.library import downsample_dict
 from PyVALION.library import extract_cycle_number
 from PyVALION.library import extract_first_date
 from PyVALION.library import fill_small_gaps
+from PyVALION.library import find_G_and_y
 from PyVALION.library import find_Jason_G_and_y
 from PyVALION.library import find_Jason_residuals
+from PyVALION.library import find_residuals
 from PyVALION.library import freq2den
 from PyVALION.library import lanczos_filter
 from PyVALION.library import make_empty_dict_data_jason
@@ -26,6 +34,7 @@ from PyVALION.library import nearest_element
 from PyVALION.library import robust_iterative_filter
 from PyVALION.library import round_and_stringify
 from PyVALION.library import sza_data_space
+import PyVALION.plotting as pyvalion_plotting
 
 
 def test_nearest_element_basic():
@@ -403,3 +412,123 @@ def test_observation_on_lon_grid_line():
     assert_allclose(weights[2], 0.0)
 
     assert_allclose(weights.sum(), 1.0)
+
+
+def test_find_G_and_y_and_find_residuals_keys():
+    """Verify find_G_and_y and find_residuals match documented dict keys."""
+    adtime = np.array([datetime.datetime(2024, 7, 1, 0, 0),
+                       datetime.datetime(2024, 7, 1, 0, 15)])
+    alon = np.array([-120.0, -110.0])
+    alat = np.array([40.0, 50.0])
+    data = {
+        "dtime": np.array([datetime.datetime(2024, 7, 1, 0, 2)]),
+        "fof2": np.array([5.0]),
+        "hmf2": np.array([300.0]),
+        "B0": np.array([100.0]),
+        "B1": np.array([2.0]),
+        "lon": np.array([247.32]),
+        "lat": np.array([43.81]),
+        "name": np.array(["AC843"]),
+    }
+
+    y, units, G, ion_info = find_G_and_y(
+        adtime, alon, alat, data, save_dir="", name_run="",
+        interp_method="bilinear", pickle_outputs=False
+    )
+
+    assert set(y.keys()) == {
+        "fof2", "NmF2", "hmF2", "B0", "B1", "lon", "lat", "time", "name"
+    }
+    assert set(ion_info.keys()) == {"name", "lon", "lat"}
+    assert G.shape == (1, 2, 2, 2)
+
+    model = {"hmF2": np.full((2, 2, 2), 290.0)}
+    model_data, residuals, model_units, res_ion = find_residuals(
+        model, G, y, ion_info, units
+    )
+    assert_allclose(model_data["hmF2"], np.array([290.0]))
+    assert_allclose(residuals["hmF2"], np.array([10.0]))
+    assert_allclose(res_ion["hmF2"], np.array([10.0]))
+    assert model_units["hmF2"] == "km"
+
+
+def test_docstrings_rst_formatting():
+    """Verify public docstrings avoid RST indentation and section defects."""
+    section_re = re.compile(r"^(Parameters|Returns|Raises|Notes|See Also):$")
+    nested_def_re = re.compile(r"^\s{4,}[A-Za-z_][A-Za-z0-9_]*\s*:\s*\S+")
+    bare_role_re = re.compile(r"(?<!:)class:`")
+
+    for mod in (pyvalion_library, pyvalion_plotting):
+        for name, obj in inspect.getmembers(mod, inspect.isfunction):
+            if obj.__module__ != mod.__name__:
+                continue
+            doc = inspect.getdoc(obj)
+            assert doc, f"Missing docstring for {mod.__name__}.{name}"
+            assert not bare_role_re.search(doc), (
+                f"Malformed :class: role in {mod.__name__}.{name}"
+            )
+            lines = doc.splitlines()
+            for idx, line in enumerate(lines):
+                stripped = line.strip()
+                assert not section_re.match(stripped), (
+                    f"Trailing colon in section header '{stripped}' "
+                    f"in {mod.__name__}.{name}"
+                )
+                if idx > 0 and stripped and set(stripped) == {"-"}:
+                    header = lines[idx - 1].strip()
+                    assert len(stripped) == len(header), (
+                        f"Underline length mismatch for '{header}' "
+                        f"in {mod.__name__}.{name}"
+                    )
+                if idx > 0 and idx + 1 < len(lines):
+                    cur_indent = len(line) - len(line.lstrip())
+                    prev = lines[idx - 1]
+                    nxt = lines[idx + 1]
+                    nxt_indent = len(nxt) - len(nxt.lstrip())
+                    if (nested_def_re.match(line)
+                            and nxt.strip()
+                            and nxt_indent > cur_indent
+                            and prev.strip()
+                            and not nested_def_re.match(prev)):
+                        prev_indent = len(prev) - len(prev.lstrip())
+                        assert prev_indent != cur_indent, (
+                            f"Missing blank line before nested definition "
+                            f"'{stripped}' in {mod.__name__}.{name}"
+                        )
+
+
+def test_docstrings_numpydoc_and_docutils_clean():
+    """Verify public docstrings parse with zero numpydoc/docutils warnings."""
+    docutils_core = pytest.importorskip("docutils.core")
+    docscrape = pytest.importorskip("numpydoc.docscrape")
+
+    for mod in (pyvalion_library, pyvalion_plotting):
+        for name, obj in inspect.getmembers(mod, inspect.isfunction):
+            if obj.__module__ != mod.__name__:
+                continue
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                parsed = docscrape.FunctionDoc(obj)
+            assert not caught, (
+                f"numpydoc warnings in {mod.__name__}.{name}: "
+                f"{[str(w.message) for w in caught]}"
+            )
+            for section in ("Parameters", "Returns", "Raises"):
+                for item in parsed[section]:
+                    desc = "\n".join(item.desc)
+                    if not desc.strip():
+                        continue
+                    err_stream = io.StringIO()
+                    docutils_core.publish_parts(
+                        source=desc,
+                        writer_name="html",
+                        settings_overrides={
+                            "warning_stream": err_stream,
+                            "report_level": 2,
+                        },
+                    )
+                    err_output = err_stream.getvalue().strip()
+                    assert not err_output, (
+                        f"docutils error in {mod.__name__}.{name} "
+                        f"({section}/{item.name}): {err_output}"
+                    )

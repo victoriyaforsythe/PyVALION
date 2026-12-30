@@ -28,14 +28,15 @@ def plot_ionosondes(y_instr_info,
     Parameters
     ----------
     y_instr_info : dict
-        Dictionary with ionosonde information
+        Dictionary with ionosonde information:
+
         lon : array-like
             Array of longitudes for the stations in degrees.
-        ay_lat : array-like
-            Array of latitudes latitudes for the stations in degrees.
+        lat : array-like
+            Array of latitudes for the stations in degrees.
         name : array-like
             Array of names of the stations.
-    dtime : class:`datetime.datetime`
+    dtime : :class:`datetime.datetime`
         Datetime of the validation day.
     plot_dir : str
         Direction where to save the figure.
@@ -88,9 +89,9 @@ def plot_histogram(residuals,
     ----------
     residuals : dict
         Dictionary with residuals.
-    model_units: dict
+    model_units : dict
         Dictionary with units for each key in residuals.
-    dtime : class:`datetime.datetime`
+    dtime : :class:`datetime.datetime`
         Datetime of the validation day.
     plot_dir : str
         Direction where to save the figure.
@@ -144,16 +145,17 @@ def plot_individual_mean_residuals(res_ion,
     res_ion : dict
         Dictionary with mean residuals for individual ionosondes.
     ion_info : dict
-        Dictionary with ionosonde information
+        Dictionary with ionosonde information:
+
         lon : array-like
             Array of longitudes for the stations in degrees.
-        ay_lat : array-like
-            Array of latitudes latitudes for the stations in degrees.
+        lat : array-like
+            Array of latitudes for the stations in degrees.
         name : array-like
             Array of names of the stations.
-    model_units: dict
+    model_units : dict
         Dictionary with units for each key in res_ion.
-    dtime : class:`datetime.datetime`
+    dtime : :class:`datetime.datetime`
         Datetime of the validation day.
     plot_dir : str
         Direction where to save the figure.
@@ -208,21 +210,21 @@ def plot_TEC_residuals_map(alat,
 
     Parameters
     ----------
-    alon : array-like (float)
-        Flattened array of longitudes in degrees.
     alat : array-like (float)
         Flattened array of latitudes in degrees.
+    alon : array-like (float)
+        Flattened array of longitudes in degrees.
     residuals : dict
         Dictionary with TEC residuals.
-    model_units: dict
-        Dictionary with units for each key in residuals.
     dtime : datetime.datetime
         Datetime of the validation day.
-    plot_dir : str
-        Direction where to save the figure.
-    plot_name : str
-        Output name, without directory, for the saved figure
-        (default='TEC_Residuals_Map.pdf').
+    save_option : bool, optional
+        If True, save the figure to ``save_dir`` (default=False).
+    save_dir : str, optional
+        Directory where to save the figure (default='').
+    plot_name : str, optional
+        Output name, without directory or extension, for the saved figure
+        (default='TEC_Residuals_Map').
 
     Returns
     -------
@@ -280,15 +282,17 @@ def plot_TEC_residuals_histogram(residuals,
     ----------
     residuals : dict
         Dictionary with residuals.
-    model_units: dict
+    model_units : dict
         Dictionary with units for each key in residuals.
     dtime : datetime.datetime
         Datetime of the validation day(s).
-    plot_dir : str
-        Direction where to save the figure.
-    plot_name : str
-        Output name, without directory, for the saved figure
-        (default='TEC_Residuals.pdf').
+    save_option : bool, optional
+        If True, save the figure to ``save_dir`` (default=False).
+    save_dir : str, optional
+        Directory where to save the figure (default='').
+    plot_name : str, optional
+        Output name, without directory or extension, for the saved figure
+        (default='TEC_Residuals').
 
     Returns
     -------
